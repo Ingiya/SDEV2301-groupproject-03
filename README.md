@@ -30,9 +30,9 @@ Complete this section during your team's first development session.
 
 | Student Name | GitHub Username | Assigned Entity / Feature |
 |---|---|---|
-| Ingiya Ngbarazoa | ingiya | |
-| Jackie Trinh | jtrinh-3 | |
-| Austin Stratton | mmSerii | |
+| Ingiya Ngbarazoa | ingiya | Employees |
+| Jackie Trinh | jtrinh-3 |  Positions |
+| Austin Stratton | mmSerii | Programs |
 | | | |
 
 Each student is responsible for their own:
@@ -45,7 +45,7 @@ Update this table as your team finalizes individual responsibilities.
 
 ### Team Communication
 
-**Microsoft Teams Group Chat:** ______________________
+**Microsoft Teams Group Chat:** __________Teams____________
 
 Use your team chat to coordinate responsibilities, communicate progress, report blockers, and document important decisions.
 
