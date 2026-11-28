@@ -1,0 +1,34 @@
+@page "/programs-query"
+@using Group3ProjectSystem.BLL
+@inject ProgramService ProgramService
+
+<h3>Programs</h3>
+
+@if (_programs is null)
+{
+    <p>Loading programs...</p>
+}
+else if (_programs.Count == 0)
+{
+    <p>No programs found.</p>
+}
+else
+{
+    <p>@_programs.Count programs found</p>
+
+    <ul>
+        @foreach (var program in _programs)
+        {
+            <li>@program.ProgramName</li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Group3ProjectSystem.Entities.Program>? _programs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _programs = await ProgramService.GetProgramsAsync();
+    }
+}

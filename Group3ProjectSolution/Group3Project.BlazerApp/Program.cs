@@ -1,10 +1,22 @@
 using Group3Project.BlazerApp.Components;
+using Group3ProjectSystem.BLL;
+using Group3ProjectSystem.DAL;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+var connectionString = builder.Configuration.GetConnectionString("StarTED")
+    ?? throw new InvalidOperationException("The StarTED connection string is missing");
+
+builder.Services.AddDbContextFactory<StarTEDContext>(options =>
+    options.UseSqlServer(connectionString));
+
+builder.Services.AddScoped<ProgramDataService>();
+builder.Services.AddScoped<ProgramService>();
 
 var app = builder.Build();
 
