@@ -7,4 +7,8 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Group3ProjectSystem\Group3ProjectSystem.csproj" />
+  </ItemGroup>
+
 </Project>
