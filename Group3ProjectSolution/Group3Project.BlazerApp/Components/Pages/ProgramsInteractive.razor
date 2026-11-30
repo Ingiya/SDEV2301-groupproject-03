@@ -1,0 +1,58 @@
+@* Author: Austin Stratton *@
+@page "/programs-interactive"
+@rendermode InteractiveServer
+
+<h3>Dice Roller</h3>
+
+<button type="button" class="btn btn-primary" @onclick="Roll">
+    Roll dice
+</button>
+
+<button type="button" class="btn btn-secondary" @onclick="Reset" disabled="@(_history.Count == 0)">
+    Reset
+</button>
+
+<div class="mt-3" role="status">
+    @if (_lastRoll.HasValue)
+    {
+        <p>
+            You rolled a <strong>@_lastRoll.Value</strong>.
+        </p>
+    }
+    else
+    {
+        <p>
+            Roll the dice to start.
+        </p>
+    }
+</div>
+
+@if (_history.Count > 0)
+{
+    <h4>Roll History</h4>
+    <ol>
+        @foreach (var roll in _history)
+        {
+            <li>@roll</li>
+        }
+    </ol>
+}
+
+@code {
+    private int? _lastRoll;
+    private List<int> _history = new();
+
+    private void Roll()
+    {
+        int roll = Random.Shared.Next(1, 7);
+
+        _lastRoll = roll;
+        _history.Add(roll);
+    }
+
+    private void Reset()
+    {
+        _lastRoll = null;
+        _history.Clear();
+    }
+}
