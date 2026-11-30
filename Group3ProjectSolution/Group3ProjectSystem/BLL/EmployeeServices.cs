@@ -44,12 +44,42 @@ namespace Group3ProjectSystem.BLL
 
             return await context.Employees.ToListAsync(cancellationToken);
         }
-        /* public Task<Employee> UpdateEmployee(Employee employee)
+        public async Task<Employee> UpdateEmployeeAsync(Employee employee)
         {
-            var context = _dbContextFactory.CreateDbContext();
+            ArgumentNullException.ThrowIfNull(employee);
 
-            var outdated = context.Employees.Find()
+            await using var context = await _dbContextFactory.CreateDbContextAsync();
+
+            var existingEmployee = await context.Employees.FirstOrDefaultAsync(e => e.EmployeeID == employee.EmployeeID);
+
+            if(existingEmployee is null)
+            {
+                return null;
+            }
+
+            context.Entry(existingEmployee).CurrentValues.SetValues(employee);
+
+            await context.SaveChangesAsync();
+
+            return existingEmployee;
         }
-        */
-    };
+        public async Task<bool> DeleteEmployeeAsync(int id, CancellationToken cancellationToken = default)
+        {
+            await using var context = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            var employee = await context.Employees.FindAsync(new object[] { id }, cancellationToken);
+
+            if (employee is null)
+            {
+                return false;
+
+            }
+
+            context.Employees.Remove(employee);
+            await context.SaveChangesAsync();
+
+            return true;
+        }
+    }
+}
 
