@@ -10,10 +10,10 @@ namespace Group3ProjectSystem.BLL
 {
     public class EmployeeServices
     {
-        private readonly IDbContextFactory<StarTEDContext> _dbContextFactory;
-        public EmployeeServices(IDbContextFactory<StarTEDContext> dbContextFactory)
+        private readonly EmployeeDataServices _employeeDataServices;
+        public EmployeeServices(EmployeeDataServices employeeDataServices)
         {
-            _dbContextFactory = dbContextFactory;
+            _employeeDataServices = employeeDataServices;
         }
 
         public async Task<Employee> AddEmployeeAsync(Employee newEmployee)
@@ -24,59 +24,26 @@ namespace Group3ProjectSystem.BLL
             }
             try
             {
-                await using var context = await _dbContextFactory.CreateDbContextAsync();
-
-                await context.Employees.AddAsync(newEmployee);
-                await context.SaveChangesAsync();
-
-                return newEmployee;
+                return await _employeeDataServices.AddAsync(newEmployee);
             }
             catch (Exception ex)
             {
                 throw new InvalidOperationException("Unable to add employee.", ex);
             }
         }
-        public async Task<List<Employee>> GetAllEmployeesAsync(CancellationToken cancellationToken = default)
+        public async Task<List<Employee>> GetAllEmployeesAsync()
         {
-            await using var context = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-            return await context.Employees.ToListAsync(cancellationToken);
+            return await _employeeDataServices.GetEmployeesAsync();
         }
         public async Task<Employee> UpdateEmployeeAsync(Employee employee)
         {
             ArgumentNullException.ThrowIfNull(employee);
 
-            await using var context = await _dbContextFactory.CreateDbContextAsync();
-
-            var existingEmployee = await context.Employees.FirstOrDefaultAsync(e => e.EmployeeID == employee.EmployeeID);
-
-            if(existingEmployee is null)
-            {
-                return null;
-            }
-
-            context.Entry(existingEmployee).CurrentValues.SetValues(employee);
-
-            await context.SaveChangesAsync();
-
-            return existingEmployee;
+            return await _employeeDataServices.UpdateAsync(employee);
         }
         public async Task<bool> DeleteEmployeeAsync(int id, CancellationToken cancellationToken = default)
         {
-            await using var context = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-            var employee = await context.Employees.FindAsync(new object[] { id }, cancellationToken);
-
-            if (employee is null)
-            {
-                return false;
-
-            }
-
-            context.Employees.Remove(employee);
-            await context.SaveChangesAsync();
-
-            return true;
+            return await _employeeDataServices.DeleteAsync(id, cancellationToken);
         }
     }
 }
