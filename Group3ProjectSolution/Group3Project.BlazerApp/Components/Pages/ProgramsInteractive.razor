@@ -12,12 +12,10 @@
     Reset
 </button>
 
-<div class="mt-3" role="status">
+<div class="mt-3 ms-4" role="status">
     @if (_lastRoll.HasValue)
     {
-        <p>
-            You rolled a <strong>@_lastRoll.Value</strong>.
-        </p>
+        <img src="@(_diceFaces[_lastRoll.Value])" title="You rolled a @_lastRoll.Value "alt="You rolled a @_lastRoll.Value" width="50" height="50"/>
     }
     else
     {
@@ -29,11 +27,13 @@
 
 @if (_history.Count > 0)
 {
-    <h4>Roll History</h4>
+    <h4 class="pt-2">Roll History</h4>
     <ol>
         @foreach (var roll in _history)
         {
-            <li>@roll</li>
+            <li>
+                <img src="@(_diceFaces[roll])" alt="" width="32" height="32"/>
+            </li>
         }
     </ol>
 }
@@ -41,6 +41,16 @@
 @code {
     private int? _lastRoll;
     private List<int> _history = new();
+
+    private readonly Dictionary<int, string> _diceFaces = new()
+    {
+        {1, "../images/dice-faces/dice-1.svg"},
+        {2, "../images/dice-faces/dice-2.svg"},
+        {3, "../images/dice-faces/dice-3.svg"},
+        {4, "../images/dice-faces/dice-4.svg"},
+        {5, "../images/dice-faces/dice-5.svg"},
+        {6, "../images/dice-faces/dice-6.svg"}
+    };
 
     private void Roll()
     {
