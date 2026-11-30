@@ -11,13 +11,33 @@ public class ProgramDataService
     {
         this.contextFactory = contextFactory;
     }
-    public async Task<List<Program>> GetProgramsAsync()
+    public async Task<List<Program>> GetProgramsAsync(string? schoolCode = null)
     {
         await using var context = await contextFactory.CreateDbContextAsync();
 
-        return await context.Programs
+        var query = context.Programs.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(schoolCode))
+        {
+            query = query.Where(program => program.SchoolCode == schoolCode);
+        }
+
+        return await query.OrderBy(program => program.ProgramName).ToListAsync();
+    }
+    public async Task<List<School>> GetSchoolsAsync()
+    {
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        return await context.Schools
             .AsNoTracking()
-            .OrderBy(progran => progran.ProgramName)
+            .OrderBy(school => school.SchoolName)
             .ToListAsync();
+    }
+    public async Task AddProgramAsync(Program program)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        context.Programs.Add(program);
+        await context.SaveChangesAsync();
     }
 }
