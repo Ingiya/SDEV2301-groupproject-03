@@ -62,4 +62,67 @@ public class ProgramService
             return (false, "The program could not be saved. Check the details and try again.");
         }
     }
+    public async Task<(bool Success, string Message)> UpdateProgramAsync(Program program)
+    {
+        if (string.IsNullOrWhiteSpace(program.ProgramName))
+        {
+            return (false, "Enter a program name.");
+        }
+
+        if (string.IsNullOrWhiteSpace(program.SchoolCode))
+        {
+            return (false, "Select a school.");
+        }
+
+        try
+        {
+            bool updated = await dataService.UpdateProgramAsync(program);
+
+            if (!updated)
+            {
+                return (false, "This program no longer exists. Select another program.");
+            }
+
+            return (true, $"Updated {program.ProgramName}.");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return (false, "This program changed while you were editing it. Refresh and try again.");
+        }
+        catch (DbUpdateException)
+        {
+            return (false, "The program could not be updated. Check the details and try again.");
+        }
+        catch (SqlException)
+        {
+            return (false, "Could not connect to the database. Try again.");
+        }
+    }
+
+    public async Task<(bool Success, string Message)> DeleteProgramAsync(int programId)
+    {
+        try
+        {
+            bool deleted = await dataService.DeleteProgramAsync(programId);
+
+            if (!deleted)
+            {
+                return (false, "This program no longer exists.");
+            }
+
+            return (true, "Program deleted.");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return (false, "This program was already removed. Refresh the page and try again.");
+        }
+        catch (DbUpdateException)
+        {
+            return (false, "The program could not be deleted. Try again.");
+        }
+        catch (SqlException)
+        {
+            return (false, "Could not connect to the database. Try again.");
+        }
+    }
 }
