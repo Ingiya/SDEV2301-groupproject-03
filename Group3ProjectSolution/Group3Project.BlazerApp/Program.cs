@@ -18,6 +18,7 @@ builder.Services.AddDbContextFactory<StarTEDContext>(options =>
 
 builder.Services.AddScoped<ProgramDataService>();
 builder.Services.AddScoped<ProgramService>();
+builder.Services.AddScoped<EmployeeServices>();
 
 var app = builder.Build();
 

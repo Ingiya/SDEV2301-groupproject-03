@@ -1,0 +1,74 @@
+﻿@page "/employees-crud"
+@using Group3ProjectSystem.BLL;
+@using Group3ProjectSystem.Entities;
+@inject EmployeeServices EmployeeServices;
+
+<PageTitle>Employment</PageTitle>
+<h3>Employmentd</h3>
+
+<EditForm Model="_employee" OnInvalidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-3">
+        <label for="employee_first_name" class="form-label">First Name</label>
+        <InputText id="first-name "class="form-control"
+            @bind-Value="_employee.FirstName" />
+    </div>
+    <div class="mb-3">
+        <label for="employee_last_name" class="form-label">Last Name</label>
+        <InputText id="last-name " class="form-control"
+                   @bind-Value="_employee.LastName" />
+    </div>
+    <div class="mb-3">
+        <label for="employee_date_hired" class="form-label">Date Hired</label>
+        <InputDate id="date-hired " class="form-control"
+                   @bind-Value="_employee.DateHired" />
+    </div>
+    <div class="mb-3">
+        <label for="employee_release_date" class="form-label">Release Date (optional) </label>
+        <InputDate id="release-date " class="form-control"
+                   @bind-Value="_employee.ReleaseDate" />
+    </div>
+    <div class="mb-3">
+        <label for="employee_position_id" class="form-label">Position Id</label>
+        <InputNumber id="position-id " class="form-control"
+                   @bind-Value="_employee.PositionID" />
+    </div>
+    <div class="mb-3">
+        <label for="employee_program_id" class="form-label">Program Id</label>
+        <InputNumber id="program-id " class="form-control"
+                     @bind-Value="_employee.ProgramID" />
+    </div>
+    <div class="mb-3">
+        <label for="employee_login_id" class="form-label">Login Id (optional)</label>
+        <InputText id="login-id " class="form-control"
+                     @bind-Value="_employee.LoginID" />
+    </div>
+    <button type="submit" class="btn btn-primary"
+            disabled="@(_saving || _employees.Count == 0)">
+        Save Employee
+    </button>
+</EditForm>
+
+@code {
+    private Employee _employee = new();
+    private List<Employee> _employees = new();
+    private bool _saving;
+
+    private async Task HandleValidSubmit()
+    {
+        _saving = true;
+
+        try
+        {
+            await EmployeeServices.AddEmployeeAsync(_employee);
+
+            _employees = await EmployeeServices.GetAllEmployeesAsync();
+            _employee = new Employee();
+        }
+        finally
+        {
+            _saving = false;
+        }
+}
+}
