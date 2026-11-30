@@ -12,8 +12,13 @@ public class ProgramService
         this.dataService = dataService;
     }
 
-    public Task<List<Program>> GetProgramsAsync()
+    public Task<List<Program>> GetProgramsAsync(string? schoolCode = null)
     {
-        return dataService.GetProgramsAsync();
+        return dataService.GetProgramsAsync(schoolCode);
+    }
+
+    public Task<List<School>> GetSchoolsAsync()
+    {
+        return dataService.GetSchoolsAsync();
     }
 }
