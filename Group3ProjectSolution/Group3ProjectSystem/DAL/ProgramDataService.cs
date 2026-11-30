@@ -20,4 +20,11 @@ public class ProgramDataService
             .OrderBy(progran => progran.ProgramName)
             .ToListAsync();
     }
+    public async Task AddProgramAsync(Program program)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        context.Programs.Add(program);
+        await context.SaveChangesAsync();
+    }
 }

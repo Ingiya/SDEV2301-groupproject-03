@@ -1,0 +1,100 @@
+@page "/programs-crud"
+@rendermode InteractiveServer
+@using Group3ProjectSystem.BLL
+@using Group3ProjectSystem.Entities
+@inject ProgramService ProgramService
+
+<h3>Create Program</h3>
+
+<EditForm Model="_program" OnValidSubmit="SaveAsync" FormName="create-program">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label for="program-name" class="form-label">Program name</label>
+        <InputText id="program-name" class="form-control"
+                   @bind-Value="_program.ProgramName" />
+    </div>
+
+    <div class="mb-3">
+        <label for="diploma-name" class="form-label">Diploma name (optional)</label>
+        <InputText id="diploma-name" class="form-control"
+                   @bind-Value="_program.DiplomaName" />
+    </div>
+
+    <div class="mb-3">
+        <label for="school" class="form-label">School</label>
+        <InputSelect id="school" class="form-select" @bind-Value="_program.SchoolCode">
+            <option value="">Select a school</option>
+            @foreach (var school in _schools)
+            {
+                <option value="@school.SchoolCode">@school.SchoolName</option>
+            }
+        </InputSelect>
+
+        @if (_schoolsError is not null)
+        {
+            <p class="text-danger" role="alert">@_schoolsError</p>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label for="tuition" class="form-label">Tuition</label>
+        <InputNumber id="tuition" class="form-control" step="0.01"
+                     @bind-Value="_program.Tuition" />
+    </div>
+
+    <div class="mb-3">
+        <label for="international-tuition" class="form-label">International tuition</label>
+        <InputNumber id="international-tuition" class="form-control" step="0.01"
+                     @bind-Value="_program.InternationalTuition" />
+    </div>
+
+    <button type="submit" class="btn btn-primary"
+            disabled="@(_saving || _schools.Count == 0)">
+        Save program
+    </button>
+</EditForm>
+
+<p role="status">@_message</p>
+
+@code {
+    private Group3ProjectSystem.Entities.Program _program = new();
+    private List<School> _schools = new();
+    private string? _schoolsError;
+    private string? _message;
+    private bool _saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await ProgramService.GetSchoolsAsync();
+        _schools = result.Schools ?? new List<School>();
+        _schoolsError = result.ErrorMessage;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving || _schools.Count == 0)
+        {
+            return;
+        }
+
+        _saving = true;
+        _message = null;
+
+        try
+        {
+            var result = await ProgramService.AddProgramAsync(_program);
+            _message = result.Message;
+
+            if (result.Success)
+            {
+                _program = new();
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}
