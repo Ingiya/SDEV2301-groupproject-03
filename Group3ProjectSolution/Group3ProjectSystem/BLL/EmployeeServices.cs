@@ -26,8 +26,6 @@ namespace Group3ProjectSystem.BLL
             {
                 await using var context = await _dbContextFactory.CreateDbContextAsync();
 
-                // ValidateEmployee(newEmployee); // create method to validate
-
                 await context.Employees.AddAsync(newEmployee);
                 await context.SaveChangesAsync();
 
