@@ -63,4 +63,20 @@ public class ProgramDataService
         await context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<bool> DeleteProgramAsync(int programId)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        var program = await context.Programs.FindAsync(programId);
+
+        if (program is null)
+        {
+            return false;
+        }
+
+        context.Programs.Remove(program);
+        await context.SaveChangesAsync();
+        return true;
+    }
 }

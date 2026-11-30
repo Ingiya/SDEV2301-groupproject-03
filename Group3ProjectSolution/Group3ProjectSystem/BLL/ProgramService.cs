@@ -98,4 +98,31 @@ public class ProgramService
             return (false, "Could not connect to the database. Try again.");
         }
     }
+
+    public async Task<(bool Success, string Message)> DeleteProgramAsync(int programId)
+    {
+        try
+        {
+            bool deleted = await dataService.DeleteProgramAsync(programId);
+
+            if (!deleted)
+            {
+                return (false, "This program no longer exists.");
+            }
+
+            return (true, "Program deleted.");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return (false, "This program was already removed. Refresh the page and try again.");
+        }
+        catch (DbUpdateException)
+        {
+            return (false, "The program could not be deleted. Try again.");
+        }
+        catch (SqlException)
+        {
+            return (false, "Could not connect to the database. Try again.");
+        }
+    }
 }

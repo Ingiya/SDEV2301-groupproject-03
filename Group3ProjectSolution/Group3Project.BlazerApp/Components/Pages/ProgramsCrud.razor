@@ -74,6 +74,31 @@
     </button>
 </EditForm>
 
+@if (_program.ProgramID != 0)
+{
+    <div class="mt-3">
+        @if (_confirmDelete)
+        {
+            <p>Delete this program permanently?</p>
+            <button type="button" class="btn btn-danger"
+                    @onclick="DeleteAsync" disabled="@_saving">
+                Confirm delete
+            </button>
+            <button type="button" class="btn btn-secondary"
+                    @onclick="() => _confirmDelete = false">
+                Cancel
+            </button>
+        }
+        else
+        {
+            <button type="button" class="btn btn-outline-danger"
+                    @onclick="() => _confirmDelete = true" disabled="@_saving">
+                Delete selected program
+            </button>
+        }
+    </div>
+}
+
 <p role="status">@_message</p>
 
 @code {
@@ -84,6 +109,7 @@
     private string? _programsError;
     private string? _message;
     private bool _saving;
+    private bool _confirmDelete;
 
     protected override async Task OnInitializedAsync()
     {
@@ -154,6 +180,34 @@
                 result = await ProgramService.UpdateProgramAsync(_program);
             }
 
+            _message = result.Message;
+
+            if (result.Success)
+            {
+                _program = new();
+                await LoadProgramsAsync();
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_saving || !_confirmDelete || _program.ProgramID == 0)
+        {
+            return;
+        }
+
+        _saving = true;
+        _confirmDelete = false;
+        _message = null;
+
+        try
+        {
+            var result = await ProgramService.DeleteProgramAsync(_program.ProgramID);
             _message = result.Message;
 
             if (result.Success)
