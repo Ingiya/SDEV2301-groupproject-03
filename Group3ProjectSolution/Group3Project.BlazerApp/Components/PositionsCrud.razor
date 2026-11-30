@@ -1,0 +1,32 @@
+﻿@page "/positions-crud"
+@rendermode InteractiveServer
+
+@using Group3ProjectSystem.BLL
+@using Group3ProjectSystem.Entities
+@inject PositionService PositionService
+
+
+<h3>PositionsCrud</h3>
+
+@if (positions.Count == 0)
+{
+    <p>No positions found.</p>
+}
+else
+{
+    <ul>
+        @foreach (var position in positions)
+        {
+            <li>@position.Description</li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Position> positions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        positions = await PositionService.GetPositionsAsync();
+    }
+}

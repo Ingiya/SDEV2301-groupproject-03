@@ -14,13 +14,7 @@ public class ProgramService
         this.dataService = dataService;
     }
 
-<<<<<<< Updated upstream
-    public Task<List<Program>> GetProgramsAsync()
-    {
-        return dataService.GetProgramsAsync();
-=======
-    public async Task<(List<Program>? Programs, string? ErrorMessage)> GetProgramsAsync(
-    string? schoolCode = null)
+    public async Task<(List<Program>? Programs, string? ErrorMessage)> GetProgramsAsync(string? schoolCode = null)
     {
         try
         {
@@ -67,6 +61,5 @@ public class ProgramService
         {
             return (false, "The program could not be saved. Check the details and try again.");
         }
->>>>>>> Stashed changes
     }
 }
