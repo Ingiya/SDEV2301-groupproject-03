@@ -1,7 +1,75 @@
-﻿<h3>PositionsQuery</h3>
-@page "/positions-query"
+﻿@page "/positions-query"
 @rendermode InteractiveServer
 
-@code {
+@using Group3ProjectSystem.BLL
+@using Group3ProjectSystem.Entities
+@inject PositionService PositionService
 
+<h3>Positions Query</h3>
+
+<div class="mb-3">
+    <label for="searchText" class="form-label">Description contains</label>
+    <input id="searchText" class="form-control" @bind="searchText" @bind:event="oninput" />
+</div>
+
+<button class="btn btn-primary" @onclick="Search">Search</button>
+<button class="btn btn-secondary" @onclick="Clear">Clear</button>
+
+@if (errorMessage != null)
+{
+    <p class="text-danger mt-3">@errorMessage</p>
+}
+else if (positions.Count == 0)
+{
+    <p class="mt-3">No positions match "@searchText".</p>
+}
+else
+{
+    <p class="mt-3">@positions.Count position(s) found.</p>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var position in positions)
+            {
+                <tr>
+                    <td>@position.Description</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private string searchText = "";
+    private List<Position> positions = new();
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Search();
+    }
+
+    private async Task Search()
+    {
+        try
+        {
+            errorMessage = null;
+            positions = await PositionService.SearchPositionsAsync(searchText);
+        }
+        catch (Exception)
+        {
+            errorMessage = "Could not load positions. Please try again.";
+        }
+    }
+
+    private async Task Clear()
+    {
+        searchText = "";
+        await Search();
+    }
 }
