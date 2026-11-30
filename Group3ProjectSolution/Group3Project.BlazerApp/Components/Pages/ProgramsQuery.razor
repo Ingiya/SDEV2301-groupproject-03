@@ -16,7 +16,16 @@
 </select>
 <button type="button" @onclick="LoadProgramsAsync">Search</button>
 
-@if (_programs is null)
+@if (_schoolsError is not null)
+{
+    <p class="text-danger" role="alert">@_schoolsError</p>
+}
+
+@if (_programsError is not null)
+{
+    <p class="text-danger" role="alert">@_programsError</p>
+}
+else if (_programs is null)
 {
     <p>Loading programs...</p>
 }
@@ -39,15 +48,25 @@ else
     private List<School> _schools = new();
     private List<Group3ProjectSystem.Entities.Program>? _programs;
     private string _schoolCode = "";
+    private string? _schoolsError;
+    private string? _programsError;
 
     protected override async Task OnInitializedAsync()
     {
-        _schools = await ProgramService.GetSchoolsAsync();
+        var result = await ProgramService.GetSchoolsAsync();
+        _schools = result.Schools ?? new List<School>();
+        _schoolsError = result.ErrorMessage;
+
         await LoadProgramsAsync();
     }
 
     private async Task LoadProgramsAsync()
     {
-        _programs = await ProgramService.GetProgramsAsync(_schoolCode);
+        _programsError = null;
+        _programs = null;
+
+        var result = await ProgramService.GetProgramsAsync(_schoolCode);
+        _programs = result.Programs;
+        _programsError = result.ErrorMessage;
     }
 }

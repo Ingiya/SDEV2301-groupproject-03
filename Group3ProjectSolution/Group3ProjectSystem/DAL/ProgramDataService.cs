@@ -33,4 +33,11 @@ public class ProgramDataService
             .OrderBy(school => school.SchoolName)
             .ToListAsync();
     }
+    public async Task AddProgramAsync(Program program)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        context.Programs.Add(program);
+        await context.SaveChangesAsync();
+    }
 }
