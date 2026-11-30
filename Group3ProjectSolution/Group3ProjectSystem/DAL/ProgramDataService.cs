@@ -24,6 +24,7 @@ public class ProgramDataService
 
         return await query.OrderBy(program => program.ProgramName).ToListAsync();
     }
+
     public async Task<List<School>> GetSchoolsAsync()
     {
         await using var context = await contextFactory.CreateDbContextAsync();
@@ -33,11 +34,33 @@ public class ProgramDataService
             .OrderBy(school => school.SchoolName)
             .ToListAsync();
     }
+
     public async Task AddProgramAsync(Program program)
     {
         await using var context = await contextFactory.CreateDbContextAsync();
 
         context.Programs.Add(program);
         await context.SaveChangesAsync();
+    }
+
+    public async Task<bool> UpdateProgramAsync(Program changes)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync();
+
+        var program = await context.Programs.FindAsync(changes.ProgramID);
+
+        if (program is null)
+        {
+            return false;
+        }
+
+        program.ProgramName = changes.ProgramName;
+        program.DiplomaName = changes.DiplomaName;
+        program.SchoolCode = changes.SchoolCode;
+        program.Tuition = changes.Tuition;
+        program.InternationalTuition = changes.InternationalTuition;
+
+        await context.SaveChangesAsync();
+        return true;
     }
 }

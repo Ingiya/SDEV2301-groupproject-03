@@ -4,7 +4,25 @@
 @using Group3ProjectSystem.Entities
 @inject ProgramService ProgramService
 
-<h3>Create Program</h3>
+<h3>Manage Programs</h3>
+
+<div class="mb-3">
+    <label for="existing-program" class="form-label">Program to edit</label>
+    <select id="existing-program" class="form-select"
+            value="@_program.ProgramID" @onchange="SelectProgram"
+            disabled="@_saving">
+        <option value="0">Create a new program</option>
+        @foreach (var program in _programs)
+        {
+            <option value="@program.ProgramID">@program.ProgramName</option>
+        }
+    </select>
+
+    @if (_programsError is not null)
+    {
+        <p class="text-danger" role="alert">@_programsError</p>
+    }
+</div>
 
 <EditForm Model="_program" OnValidSubmit="SaveAsync" FormName="create-program">
     <DataAnnotationsValidator />
@@ -60,8 +78,10 @@
 
 @code {
     private Group3ProjectSystem.Entities.Program _program = new();
+    private List<Group3ProjectSystem.Entities.Program> _programs = new();
     private List<School> _schools = new();
     private string? _schoolsError;
+    private string? _programsError;
     private string? _message;
     private bool _saving;
 
@@ -70,6 +90,45 @@
         var result = await ProgramService.GetSchoolsAsync();
         _schools = result.Schools ?? new List<School>();
         _schoolsError = result.ErrorMessage;
+
+        await LoadProgramsAsync();
+    }
+
+    private async Task LoadProgramsAsync()
+    {
+        var result = await ProgramService.GetProgramsAsync();
+        _programs = result.Programs ?? new List<Group3ProjectSystem.Entities.Program>();
+        _programsError = result.ErrorMessage;
+    }
+
+    private void SelectProgram(ChangeEventArgs args)
+    {
+        _message = null;
+
+        if (!int.TryParse(args.Value?.ToString(), out int programId) || programId == 0)
+        {
+            _program = new();
+            return;
+        }
+
+        var selected = _programs.Find(program => program.ProgramID == programId);
+
+        if (selected is null)
+        {
+            _program = new();
+            _message = "That program could not be found.";
+            return;
+        }
+
+        _program = new()
+        {
+            ProgramID = selected.ProgramID,
+            ProgramName = selected.ProgramName,
+            DiplomaName = selected.DiplomaName,
+            SchoolCode = selected.SchoolCode,
+            Tuition = selected.Tuition,
+            InternationalTuition = selected.InternationalTuition
+        };
     }
 
     private async Task SaveAsync()
@@ -84,12 +143,23 @@
 
         try
         {
-            var result = await ProgramService.AddProgramAsync(_program);
+            (bool Success, string Message) result;
+
+            if (_program.ProgramID == 0)
+            {
+                result = await ProgramService.AddProgramAsync(_program);
+            }
+            else
+            {
+                result = await ProgramService.UpdateProgramAsync(_program);
+            }
+
             _message = result.Message;
 
             if (result.Success)
             {
                 _program = new();
+                await LoadProgramsAsync();
             }
         }
         finally
