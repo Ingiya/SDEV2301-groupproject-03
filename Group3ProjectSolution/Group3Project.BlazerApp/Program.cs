@@ -9,14 +9,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var connectionString = builder.Configuration.GetConnectionString("StarTED")
-    ?? throw new InvalidOperationException("The StarTED connection string is missing");
+var connectionString = builder.Configuration.GetConnectionString("StarTED");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("The StarTED connection string is missing");
 
 builder.Services.AddDbContextFactory<StarTEDContext>(options =>
     options.UseSqlServer(connectionString));
 
 builder.Services.AddScoped<ProgramDataService>();
 builder.Services.AddScoped<ProgramService>();
+builder.Services.AddScoped<PositionService>();
 
 var app = builder.Build();
 
