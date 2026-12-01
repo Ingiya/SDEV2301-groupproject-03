@@ -48,12 +48,19 @@
             disabled="@_saving" >
         Save Employee
     </button>
+    <button type="button" class="btn btn-outline-danger"
+            @onclick="HandleDelete" disabled="@_saving">
+        Delete Employee
+    </button>
 </EditForm>
 
+<p role="status">@_confirm</p>
 @code {
     private Employee _employee = new();
     private List<Employee> _employees = new();
     private bool _saving;
+    private bool _confirmDelete;
+    private string _confirm = string.Empty;
 
     private async Task HandleValidSubmit()
     {
@@ -69,6 +76,32 @@
         finally
         {
             _saving = false;
+        }
+    }
+    private async Task HandleDelete()
+    {
+        if (!_confirmDelete)
+        {
+            _confirmDelete = true;
+            _confirm = "Click Delete Employee again to confirm.";
+            return;
+        }
+
+        _saving = true;
+
+        try
+        {
+            await EmployeeServices.DeleteEmployeeAsync(_employee.EmployeeID);
+
+            _employees = await EmployeeServices.GetAllEmployeesAsync();
+            _employee = new Employee();
+
+            _confirm = "Employee deleted successfully.";
+        }
+        finally
+        {
+            _saving = false;
+            _confirmDelete = false;
         }
     }
 }
