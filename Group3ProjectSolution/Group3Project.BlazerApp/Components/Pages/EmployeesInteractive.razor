@@ -1,0 +1,46 @@
+﻿@page "/employees-interactive"
+@rendermode InteractiveServer
+
+<PageTitle>Guess the Number</PageTitle>
+
+<h3>Guess the Number</h3>
+
+<p>Test your luck! Think of a number from 1 - 50 and see if you're right.</p>
+
+<button type="button" class="btn-primary" @onclick="PressMe"> Press Me </button>
+
+<button type="button" class="btn btn-secondary" @onclick="PlayAgain" disabled="@(_number.Count == 0)">
+    Play Again
+</button>
+
+<div class="mt-3 ms-4" role="status">
+    @if (_numerator.HasValue)
+    {
+       <p>
+           It's a @_numerator.Value, did you guess right?
+       </p>
+    }
+    else
+    {
+        <p>
+            What do you think the number will be?
+        </p>
+    }
+</div>
+
+@code {
+    private List<int> _number = new();
+    private int? _numerator;
+
+    private void PressMe()
+    {
+        _numerator = Random.Shared.Next(1, 51);
+        _number.Add(_numerator.Value);
+    }
+
+    private void PlayAgain()
+    {
+        _number.Clear();
+        _numerator = null;
+    }
+}
