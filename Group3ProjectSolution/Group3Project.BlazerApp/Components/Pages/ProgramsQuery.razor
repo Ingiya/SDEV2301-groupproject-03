@@ -4,17 +4,32 @@
 @using Group3ProjectSystem.Entities
 @inject ProgramService ProgramService
 
-<h3>Programs by School</h3>
+<h3>Search Programs</h3>
 
-<label for="school">School</label>
-<select id="school" @bind="_schoolCode">
-    <option value="">All schools</option>
-    @foreach (var school in _schools)
-    {
-        <option value="@school.SchoolCode">@school.SchoolName</option>
-    }
-</select>
-<button type="button" @onclick="LoadProgramsAsync">Search</button>
+<form class="row g-2 align-items-end mb-3"
+      @onsubmit="LoadProgramsAsync" @onsubmit:preventDefault="true">
+    <div class="col-12 col-md-5">
+        <label for="program-search" class="form-label">Program name</label>
+        <input id="program-search" type="search" class="form-control"
+               placeholder="e.g. Engineering"
+               @bind="_programName" @bind:event="oninput" />
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label for="school" class="form-label">School</label>
+        <select id="school" class="form-select" @bind="_schoolCode">
+            <option value="">All schools</option>
+            @foreach (var school in _schools)
+            {
+                <option value="@school.SchoolCode">@school.SchoolName</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+</form>
 
 @if (_schoolsError is not null)
 {
@@ -36,18 +51,41 @@ else if (_programs.Count == 0)
 else
 {
     <p>@_programs.Count programs found</p>
-    <ul>
-        @foreach (var program in _programs)
-        {
-            <li>@program.ProgramName</li>
-        }
-    </ul>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Program</th>
+                    <th scope="col">Diploma</th>
+                    <th scope="col">School</th>
+                    <th scope="col" class="text-end">Regular tuition</th>
+                    <th scope="col" class="text-end">International tuition</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var program in _programs)
+                {
+                    var school = _schools.Find(school => school.SchoolCode == program.SchoolCode);
+
+                    <tr>
+                        <th scope="row">@program.ProgramName</th>
+                        <td>@(program.DiplomaName ?? "—")</td>
+                        <td>@(school?.SchoolName ?? program.SchoolCode)</td>
+                        <td class="text-end">@program.Tuition.ToString("C2")</td>
+                        <td class="text-end">@program.InternationalTuition.ToString("C2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 
 @code {
     private List<School> _schools = new();
     private List<Group3ProjectSystem.Entities.Program>? _programs;
     private string _schoolCode = "";
+    private string _programName = "";
     private string? _schoolsError;
     private string? _programsError;
 
@@ -65,7 +103,7 @@ else
         _programsError = null;
         _programs = null;
 
-        var result = await ProgramService.GetProgramsAsync(_schoolCode);
+        var result = await ProgramService.GetProgramsAsync(_schoolCode, _programName);
         _programs = result.Programs;
         _programsError = result.ErrorMessage;
     }

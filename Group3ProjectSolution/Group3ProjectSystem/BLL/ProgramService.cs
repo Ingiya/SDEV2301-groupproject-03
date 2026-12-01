@@ -14,11 +14,11 @@ public class ProgramService
         this.dataService = dataService;
     }
 
-    public async Task<(List<Program>? Programs, string? ErrorMessage)> GetProgramsAsync(string? schoolCode = null)
+    public async Task<(List<Program>? Programs, string? ErrorMessage)> GetProgramsAsync(string? schoolCode = null, string? programName = null)
     {
         try
         {
-            var programs = await dataService.GetProgramsAsync(schoolCode);
+            var programs = await dataService.GetProgramsAsync(schoolCode, programName);
             return (programs, null);
         }
         catch (SqlException)

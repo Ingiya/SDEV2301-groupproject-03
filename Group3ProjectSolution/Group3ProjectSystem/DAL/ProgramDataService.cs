@@ -11,7 +11,8 @@ public class ProgramDataService
     {
         this.contextFactory = contextFactory;
     }
-    public async Task<List<Program>> GetProgramsAsync(string? schoolCode = null)
+
+    public async Task<List<Program>> GetProgramsAsync(string? schoolCode = null, string? programName = null)
     {
         await using var context = await contextFactory.CreateDbContextAsync();
 
@@ -20,6 +21,12 @@ public class ProgramDataService
         if (!string.IsNullOrWhiteSpace(schoolCode))
         {
             query = query.Where(program => program.SchoolCode == schoolCode);
+        }
+
+        if (!string.IsNullOrWhiteSpace(programName))
+        {
+            string searchText = programName.Trim();
+            query = query.Where(program => program.ProgramName.Contains(searchText));
         }
 
         return await query.OrderBy(program => program.ProgramName).ToListAsync();
