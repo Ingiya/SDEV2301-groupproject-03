@@ -45,7 +45,7 @@
                      @bind-Value="_employee.LoginID" />
     </div>
     <button type="submit" class="btn btn-primary"
-            disabled="@(_saving || _employees.Count == 0)">
+            disabled="@_saving" >
         Save Employee
     </button>
 </EditForm>
@@ -70,5 +70,5 @@
         {
             _saving = false;
         }
-}
+    }
 }

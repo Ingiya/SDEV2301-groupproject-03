@@ -45,6 +45,26 @@ namespace Group3ProjectSystem.BLL
         {
             return await _employeeDataServices.DeleteAsync(id, cancellationToken);
         }
+
+        public async Task<List<Employee>> SearchEmployeesAsync(
+            string? name,
+            int? positionId,
+            int? programId,
+            bool activeOnly,
+            CancellationToken cancellationToken = default)
+        {
+            string? searchName = string.IsNullOrWhiteSpace(name)
+                ? null
+                : name.Trim();
+
+            return await _employeeDataServices.SearchEmployeesAsync(
+                searchName,
+                positionId,
+                programId,
+                activeOnly,
+                cancellationToken);
+        }
+
     }
 }
 

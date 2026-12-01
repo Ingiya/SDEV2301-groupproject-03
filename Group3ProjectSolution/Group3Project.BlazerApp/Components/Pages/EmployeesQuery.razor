@@ -2,13 +2,103 @@
 @using Group3ProjectSystem.BLL;
 @using Group3ProjectSystem.Entities;
 @inject EmployeeServices EmployeeServices;
+@inject PositionService PositionService;
+@inject ProgramService ProgramService;
+
 
 <PageTitle>Search Employees</PageTitle>
 
 <h3>Search Employees</h3>
+<div class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input class="form-control" placeholder="Search by name"
+               @bind="_searchName" />
+    </div>
 
+    <div class="col-md-3">
+        <select class="form-select" @bind="_selectedPositionId">
+            <option value="">All Positions</option>
+            @foreach (var position in _positions)
+            {
+                <option value="@position.PositionID">@position.Description</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <select class="form-select" @bind="_selectedProgramId">
+            <option value="">All Programs</option>
+            @foreach (var program in _programs)
+            {
+                <option value="@program.ProgramID">@program.ProgramName</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100" @onclick="SearchEmployees">
+            Search
+        </button>
+    </div>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Position</th>
+            <th>Program</th>
+            <th>Date Hired</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (_employees.Count == 0)
+        {
+            <tr>
+                <td colspan="5" class="text-center">No employees found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var employee in _employees)
+            {
+                <tr>
+                    <td>@employee.FirstName @employee.LastName</td>
+                    <td>@employee.Position?.Description</td>
+                    <td>@employee.Program?.ProgramName</td>
+                    <td>@employee.DateHired.ToShortDateString()</td>
+                    <td>
+                        @(employee.ReleaseDate is null ? "Active" : "Released")
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
 
 
 @code {
+    private string? _searchName;
+    private int? _selectedPositionId;
+    private int? _selectedProgramId;
 
+    private List<Employee> _employees = new();
+    private List<Position> _positions = new();
+    private List<Program> _programs = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _positions = await PositionService.GetPositionsAsync();
+
+        await SearchEmployees();
+    }
+
+    private async Task SearchEmployees()
+    {
+        _employees = await EmployeeServices.SearchEmployeesAsync(
+            _searchName,
+            _selectedPositionId,
+            _selectedProgramId,
+            activeOnly: false);
+    }
 }

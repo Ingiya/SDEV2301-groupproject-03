@@ -1,8 +1,9 @@
-﻿using System;
+﻿using Group3ProjectSystem.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using Group3ProjectSystem.Entities;
-using Microsoft.EntityFrameworkCore;
 
 namespace Group3ProjectSystem.DAL
 {
@@ -85,6 +86,51 @@ namespace Group3ProjectSystem.DAL
             await context.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<List<Employee>> SearchEmployeesAsync(
+    string? name,
+    int? positionId,
+    int? programId,
+    bool activeOnly,
+    CancellationToken cancellationToken = default)
+        {
+            await using var context = await _dbContextFactory
+                .CreateDbContextAsync(cancellationToken);
+
+            var query = context.Employees
+                .Include(e => e.Position)
+                .Include(e => e.Program)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                var search = name.Trim();
+
+                query = query.Where(e =>
+                    e.FirstName.Contains(search) ||
+                    e.LastName.Contains(search));
+            }
+
+            if (positionId.HasValue)
+            {
+                query = query.Where(e => e.PositionID == positionId.Value);
+            }
+
+            if (programId.HasValue)
+            {
+                query = query.Where(e => e.ProgramID == programId.Value);
+            }
+
+            if (activeOnly)
+            {
+                query = query.Where(e => e.ReleaseDate == null);
+            }
+
+            return await query
+                .OrderBy(e => e.LastName)
+                .ThenBy(e => e.FirstName)
+                .ToListAsync(cancellationToken);
         }
     }
 }
